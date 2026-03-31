@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --color-inverse-surface: #dae2fd;
+  --color-on-primary-fixed: #001a42;
+  --color-outline-variant: #424754;
+  --color-tertiary-fixed-dim: #ffb95f;
+  --color-secondary-fixed: #6ffbbe;
+  --color-primary-container: #4d8eff;
+  --color-outline: #8c909f;
+  --color-on-secondary: #003824;
+  --color-on-tertiary-fixed: #2a1700;
+  --color-on-secondary-fixed-variant: #005236;
+  --color-surface-tint: #adc6ff;
+  --color-surface-container-lowest: #060e20;
+  --color-on-surface: #dae2fd;
+  --color-inverse-primary: #005ac2;
+  --color-on-error: #690005;
+  --color-on-tertiary-container: #3e2400;
+  --color-error: #ffb4ab;
+  --color-background: #0b1326;
+  --color-surface-variant: #2d3449;
+  --color-on-secondary-container: #00311f;
+  --color-tertiary-container: #ca8100;
+  --color-primary-fixed: #d8e2ff;
+  --color-on-tertiary-fixed-variant: #653e00;
+  --color-surface-container-high: #222a3d;
+  --color-surface: #0b1326;
+  --color-on-tertiary: #472a00;
+  --color-surface-container-highest: #2d3449;
+  --color-on-primary: #002e6a;
+  --color-inverse-on-surface: #283044;
+  --color-surface-dim: #0b1326;
+  --color-secondary-fixed-dim: #4edea3;
+  --color-on-error-container: #ffdad6;
+  --color-primary: #adc6ff;
+  --color-on-surface-variant: #c2c6d6;
+  --color-error-container: #93000a;
+  --color-secondary: #4edea3;
+  --color-on-secondary-fixed: #002113;
+  --color-on-primary-container: #00285d;
+  --color-tertiary: #ffb95f;
+  --color-on-primary-fixed-variant: #004395;
+
+  --font-headline: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+
+  --radius-DEFAULT: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+}
+
+@layer base {
+  html {
+    @apply h-screen overflow-hidden;
+  }
+  body {
+    @apply h-screen overflow-hidden bg-background text-on-surface selection:bg-primary/30 font-body;
+  }
+  #root {
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@layer utilities {
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .glass-panel {
+    background: rgba(45, 52, 73, 0.4);
+    backdrop-filter: blur(12px);
+  }
+  .ai-sales-gradient {
+    background: linear-gradient(135deg, #ffb95f 0%, #ca8100 100%);
+  }
+  .ai-cs-gradient {
+    background: linear-gradient(135deg, #4edea3 0%, #00a572 100%);
+  }
+  .primary-gradient {
+    background: linear-gradient(135deg, #adc6ff 0%, #4d8eff 100%);
+  }
+  .shard-glow {
+    box-shadow: 0 8px 32px rgba(173, 198, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+  }
+  .obsidian-depth {
+    background: radial-gradient(circle at top left, #131b2e, #0b1326);
+  }
+  .fill-1 {
+    font-variation-settings: 'FILL' 1;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(173, 198, 255, 0.15);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(173, 198, 255, 0.35);
+  }
+
+  /* Apply thin scrollbar to all overflow-y-auto elements globally */
+  .overflow-y-auto::-webkit-scrollbar {
+    width: 4px;
+  }
+  .overflow-y-auto::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: rgba(173, 198, 255, 0.12);
+    border-radius: 9999px;
+  }
+  .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background: rgba(173, 198, 255, 0.3);
+  }
+}
+
+@keyframes pulse-error {
+  0% { box-shadow: 0 0 0 0 rgba(255, 180, 171, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 180, 171, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 180, 171, 0); }
+}
+
+.pulse-red {
+  animation: pulse-error 2s infinite;
+}
+
+@keyframes pulse-neural {
+  0% { box-shadow: 0 0 0 0 rgba(78, 222, 163, 0.4); opacity: 0.8; }
+  50% { box-shadow: 0 0 0 8px rgba(78, 222, 163, 0); opacity: 1; }
+  100% { box-shadow: 0 0 0 0 rgba(78, 222, 163, 0); opacity: 0.8; }
+}
+
+.pulse-ai {
+  animation: pulse-neural 3s infinite ease-in-out;
+}
