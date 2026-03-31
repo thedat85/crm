@@ -46,8 +46,21 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
     scaleChart([45, 38, 52, 48, 65, 82, 74, 95, 88, 92, 78, 85]), 
   [timeframe]);
 
+  const getScaledValue = (base, isPercent = false) => {
+    const scaleFactor = timeframe === 'D' ? 0.4 : timeframe === 'W' ? 1 : 3.8;
+    const value = isPercent 
+      ? Math.min(99, Math.max(1, base * (timeframe === 'D' ? 1.05 : timeframe === 'W' ? 1 : 0.92)))
+      : Math.floor(base * scaleFactor);
+    return isPercent ? value.toFixed(1) : value.toLocaleString();
+  };
+
   return (
     <div className="flex-1 overflow-y-auto p-8 bg-surface-dim scroll-smooth">
+      {toastMessage && (
+        <div className="fixed top-4 right-4 z-50 bg-primary text-on-primary px-6 py-3 rounded-xl shadow-2xl animate-fade-in-up text-xs font-black uppercase tracking-widest">
+          {toastMessage}
+        </div>
+      )}
       <div className="max-w-[1440px] mx-auto space-y-8">
         {/* Page Heading & AI Pulse */}
         <div className="flex justify-between items-end">
@@ -78,13 +91,13 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
               <div className="flex justify-between items-start mb-12">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">{t('conversation_volume')}</span>
-                  <div className="text-8xl font-black text-white mt-4 tabular-nums tracking-tighter">
-                    {timeframe === 'D' ? '2,481' : timeframe === 'W' ? '14,290' : '42,891'}
+                  <div className="text-8xl font-black text-white mt-4 tabular-nums tracking-tighter transition-all duration-500">
+                    {getScaledValue(14290)}
                   </div>
                   <div className="flex items-center gap-3 mt-6">
                     <span className="flex items-center gap-1 text-secondary font-black text-sm bg-secondary/10 px-3 py-1 rounded-full border border-secondary/20">
                       <span className="material-symbols-outlined text-sm">trending_up</span>
-                      +14.2%
+                      +{getScaledValue(14.2, true)}%
                     </span>
                     <span className="text-outline text-xs font-bold uppercase tracking-widest">{t('vs_prev')} {timeframe === 'D' ? t('day') : timeframe === 'W' ? t('week') : t('month')}</span>
                   </div>
@@ -110,7 +123,7 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
                     style={{ height: `${h}%` }}
                   >
                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 p-2 bg-surface-container-high rounded text-[10px] font-black text-white opacity-0 group-hover/bar:opacity-100 transition-opacity border border-white/5 shadow-2xl pointer-events-none uppercase tracking-tighter whitespace-nowrap">
-                      {Math.floor(h * 50)} Threads
+                      {Math.floor(h * 50 * (timeframe === 'D' ? 0.3 : timeframe === 'W' ? 1 : 2.5))} Threads
                     </div>
                   </div>
                 ))}
@@ -126,14 +139,14 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant mb-10">{t('sentiment_heatmap')}</span>
               <div className="flex-1 flex flex-col justify-between">
                 {[
-                  { label: t('positive'), val: 82, color: 'bg-secondary', text: 'text-secondary' },
-                  { label: t('neutral'), val: 14, color: 'bg-tertiary', text: 'text-tertiary' },
-                  { label: t('negative'), val: 4, color: 'bg-error', text: 'text-error' }
+                  { label: t('positive'), val: timeframe === 'D' ? 78 : timeframe === 'W' ? 82 : 86, color: 'bg-secondary', text: 'text-secondary' },
+                  { label: t('neutral'), val: timeframe === 'D' ? 18 : timeframe === 'W' ? 14 : 10, color: 'bg-tertiary', text: 'text-tertiary' },
+                  { label: t('negative'), val: timeframe === 'D' ? 4 : timeframe === 'W' ? 4 : 4, color: 'bg-error', text: 'text-error' }
                 ].map((s, idx) => (
                   <div key={idx} className="space-y-4">
                     <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
                       <span className="text-white opacity-60">{s.label}</span>
-                      <span className={`${s.text} bg-white/5 px-2 py-0.5 rounded`}>{s.val}%</span>
+                      <span className={`${s.text} bg-white/5 px-2 py-0.5 rounded transition-all duration-500`}>{s.val}%</span>
                     </div>
                     <div className="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden shadow-inner">
                       <div 
@@ -204,7 +217,7 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
               <div className="grid md:grid-cols-2 gap-10 flex-1">
                 <div className="space-y-6">
                   {filteredInsights.map((insight, idx) => (
-                    <div key={idx} className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-secondary/40 transition-all cursor-pointer group/card hover:translate-x-1">
+                    <div onClick={() => showToast(`Analyzing ${insight.type} vectors`)} key={idx} className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-secondary/40 transition-all cursor-pointer group/card hover:translate-x-1">
                       <div className="flex gap-5">
                         <div className={`h-12 w-12 shrink-0 rounded-2xl ${idx === 0 ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'} flex items-center justify-center border border-current/20 shadow-lg shadow-current/5`}>
                           <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>{idx === 0 ? 'bolt' : 'query_stats'}</span>
@@ -241,7 +254,7 @@ const AnalyticsView = ({ globalSearch, onSelectThread, onViewChange }) => {
                <h3 className="text-2xl font-black text-white tracking-tighter">{t('high_dimensional_streams')}</h3>
                <p className="text-[10px] text-outline font-black uppercase tracking-widest mt-1">{t('active_nodes')}</p>
             </div>
-            <button className="text-[10px] font-black text-primary hover:text-white transition-all uppercase tracking-[0.2em] bg-primary/10 px-4 py-2 rounded-xl border border-primary/20 hover:bg-primary hover:text-on-primary">{t('monitor_all_vectors')}</button>
+            <button onClick={() => showToast('Initializing full dimensional monitoring')} className="text-[10px] font-black text-primary hover:text-white transition-all uppercase tracking-[0.2em] bg-primary/10 px-4 py-2 rounded-xl border border-primary/20 hover:bg-primary hover:text-on-primary">{t('monitor_all_vectors')}</button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredTopThreads.map((thread, idx) => (

@@ -9,9 +9,15 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
   
   const notificationsRef = useRef(null);
   const profileRef = useRef(null);
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -90,10 +96,10 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
            <select 
              value={currentUser?.id || ''}
              onChange={(e) => switchUser(e.target.value)}
-             className="bg-transparent border-none text-[10px] font-black text-white focus:ring-0 cursor-pointer uppercase tracking-tighter p-0"
+             className="bg-transparent border-none text-[10px] font-black text-primary focus:ring-0 cursor-pointer uppercase tracking-tighter p-0"
            >
               {staffList.map(staff => (
-                <option key={staff.id} value={staff.id}>{staff.name.split(' ')[0]} ({staff.role.split(' ')[0]})</option>
+                <option className="bg-[#0b1326] text-white text-xs font-medium" key={staff.id} value={staff.id}>{staff.name.split(' ')[0]} ({staff.role.split(' ')[0]})</option>
               ))}
            </select>
         </div>
@@ -127,7 +133,7 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
               <div className="absolute top-12 right-0 w-80 bg-surface-container-high/90 backdrop-blur-2xl border border-white/10 rounded-[2rem] shadow-2xl z-50 p-6 animate-in slide-in-from-top-4 duration-300">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white">{t('alerts')}</h3>
-                  <span className="text-[9px] font-black text-primary uppercase tracking-widest cursor-pointer hover:underline">{t('clear_all')}</span>
+                  <span onClick={() => showToast('All notifications cleared')} className="text-[9px] font-black text-primary uppercase tracking-widest cursor-pointer hover:underline">{t('clear_all')}</span>
                 </div>
                 <div className="space-y-4">
                   {[
@@ -135,7 +141,7 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
                     { icon: 'sync', text: 'System-wide Neural Sync Complete', time: '14m ago', color: 'text-secondary' },
                     { icon: 'psychology', text: 'New Interaction Analysis Ready', time: '1h ago', color: 'text-primary' }
                   ].map((note, i) => (
-                    <div key={i} className="flex gap-4 group cursor-pointer hover:bg-white/5 p-2 rounded-xl transition-all">
+                    <div key={i} onClick={() => showToast(`Opening: ${note.text}`)} className="flex gap-4 group cursor-pointer hover:bg-white/5 p-2 rounded-xl transition-all">
                       <div className={`w-8 h-8 rounded-lg bg-surface-container border border-white/5 flex items-center justify-center ${note.color}`}>
                         <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>{note.icon}</span>
                       </div>
@@ -146,7 +152,7 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
                     </div>
                   ))}
                 </div>
-                <button className="w-full mt-6 py-3 bg-surface-container border border-white/5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant hover:text-white transition-all">
+                <button onClick={() => showToast('Navigating to full history log')} className="w-full mt-6 py-3 bg-surface-container border border-white/5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant hover:text-white transition-all">
                   {t('history')}
                 </button>
               </div>
@@ -198,9 +204,9 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
                 {/* Profile Actions */}
                 <div className="space-y-1 mb-6 border-t border-white/5 pt-4">
                   {[
-                    { icon: 'person', label: t('identity'), action: () => alert(`${t('identity')}: ${currentUser?.name}\nID: ${currentUser?.id}`) },
-                    { icon: 'settings', label: t('config'), action: () => alert('Configuration panel — coming soon') },
-                    { icon: 'verified_user', label: t('calibration'), action: () => alert('Security calibration — MFA Active') }
+                    { icon: 'person', label: t('identity'), action: () => showToast(`${t('identity')} verification initiated`) },
+                    { icon: 'settings', label: t('config'), action: () => showToast('Configuration panel locked') },
+                    { icon: 'verified_user', label: t('calibration'), action: () => showToast('Security calibration: MFA Active') }
                   ].map((item, i) => (
                     <button 
                       key={i} 
@@ -242,11 +248,19 @@ const TopNavBar = ({ currentView, onViewChange, globalSearch, setGlobalSearch })
           </button>
         </div>
 
-        <button className="flex items-center gap-3 bg-secondary px-6 py-2.5 rounded-xl text-[10px] font-black text-on-secondary shadow-lg shadow-secondary/20 hover:brightness-110 active:scale-95 transition-all uppercase tracking-[0.2em] group shrink-0">
+        <button onClick={() => showToast('Neural matrices synchronized')} className="flex items-center gap-3 bg-secondary px-6 py-2.5 rounded-xl text-[10px] font-black text-on-secondary shadow-lg shadow-secondary/20 hover:brightness-110 active:scale-95 transition-all uppercase tracking-[0.2em] group shrink-0">
           <span className="material-symbols-outlined text-sm group-hover:rotate-180 transition-transform">sync_saved_locally</span>
           {t('deploy_sync')}
         </button>
       </div>
+
+      {/* Local Toast UI */}
+      {toastMessage && (
+        <div className="absolute top-24 left-1/2 -translate-x-1/2 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-6 py-3 rounded-2xl animate-in fade-in duration-300 z-50 flex items-center gap-3 whitespace-nowrap">
+          <span className="material-symbols-outlined text-primary text-sm animate-pulse">check_circle</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+        </div>
+      )}
     </header>
   );
 };

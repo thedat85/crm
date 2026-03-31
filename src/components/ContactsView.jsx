@@ -9,6 +9,8 @@ const ContactsView = ({ onSelectThread, onViewChange, globalSearch }) => {
 
   const [filterPhase, setFilterPhase] = useState('all');
   const [filterPlatform, setFilterPlatform] = useState('all');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Logic: Filter and search the contacts list
   const filteredContacts = useMemo(() => {
@@ -21,15 +23,23 @@ const ContactsView = ({ onSelectThread, onViewChange, globalSearch }) => {
       
       return matchesSearch && matchesPhase && matchesPlatform;
     });
-  }, [searchTerm, filterPhase, filterPlatform]);
+  }, [searchTerm, filterPhase, filterPlatform, globalSearch]);
 
   const handleRowClick = (id) => {
     onSelectThread(id);
     onViewChange('omnichannel');
   };
 
+  const handleExportCSV = () => {
+    setIsExporting(true);
+    setTimeout(() => {
+      setIsExporting(false);
+      alert('CSV Exported: Download starting...');
+    }, 1500);
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto p-8 bg-surface-dim scroll-smooth">
+    <div className="flex-1 overflow-y-auto p-8 bg-surface-dim scroll-smooth relative">
       <div className="max-w-[1440px] mx-auto space-y-8">
         {/* Page Header & Filters */}
         <div className="flex flex-col gap-6">
@@ -42,20 +52,27 @@ const ContactsView = ({ onSelectThread, onViewChange, globalSearch }) => {
               </p>
             </div>
             <div className="flex gap-3">
-              <button className="flex items-center gap-2 px-5 py-2.5 bg-surface-container-high rounded-xl text-sm font-black text-on-surface-variant hover:text-white transition-all uppercase tracking-tight border border-white/5 active:scale-95">
+              <button 
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all uppercase tracking-tight border active:scale-95 ${showAdvanced ? 'bg-primary text-on-primary border-primary shadow-lg shadow-primary/20' : 'bg-surface-container-high text-on-surface-variant hover:text-white border-white/5'}`}
+              >
                 <span className="material-symbols-outlined text-lg">filter_list</span>
                 {t('advanced')}
               </button>
-              <button className="flex items-center gap-2 px-5 py-2.5 bg-surface-container-high rounded-xl text-sm font-black text-on-surface-variant hover:text-white transition-all uppercase tracking-tight border border-white/5 active:scale-95">
-                <span className="material-symbols-outlined text-lg">download</span>
-                {t('export_csv')}
+              <button 
+                onClick={handleExportCSV}
+                disabled={isExporting}
+                className="flex items-center gap-2 px-5 py-2.5 bg-surface-container-high rounded-xl text-sm font-black text-on-surface-variant hover:text-white transition-all uppercase tracking-tight border border-white/5 active:scale-95 disabled:opacity-50"
+              >
+                <span className={`material-symbols-outlined text-lg ${isExporting ? 'animate-bounce text-secondary' : ''}`}>download</span>
+                {isExporting ? 'Exporting...' : t('export_csv')}
               </button>
             </div>
           </div>
 
           {/* Multi-select Filter Bar */}
           <div className="flex flex-wrap items-center gap-4 p-4 bg-surface-container-low rounded-2xl border border-white/5 shadow-inner">
-            <div className="relative group w-64 lg:w-80">
+            <div className={`relative group transition-all ${showAdvanced ? 'w-64 lg:w-80' : 'w-full max-w-lg'}`}>
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg group-focus-within:text-primary transition-colors">search</span>
               <input 
                 value={searchTerm}
@@ -66,52 +83,56 @@ const ContactsView = ({ onSelectThread, onViewChange, globalSearch }) => {
               />
             </div>
             
-            <div className="flex items-center gap-2">
-              <select 
-                value={filterPhase}
-                onChange={(e) => setFilterPhase(e.target.value)}
-                className="bg-surface-container-highest border-none rounded-xl px-4 py-2 text-xs font-black text-white hover:bg-white/5 transition-all focus:ring-1 focus:ring-primary uppercase tracking-tighter"
-              >
-                <option value="all">{t('any_phase')}</option>
-                <option value="Sales_Phase">{t('sales_phase')}</option>
-                <option value="CS_Phase">{t('cs_phase')}</option>
-              </select>
+            {showAdvanced && (
+              <>
+                <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-4 duration-300">
+                  <select 
+                    value={filterPhase}
+                    onChange={(e) => setFilterPhase(e.target.value)}
+                    className="bg-surface-container-highest border-none rounded-xl px-4 py-2 text-xs font-black text-white hover:bg-white/5 transition-all focus:ring-1 focus:ring-primary uppercase tracking-tighter"
+                  >
+                    <option value="all">{t('any_phase')}</option>
+                    <option value="Sales_Phase">{t('sales_phase')}</option>
+                    <option value="CS_Phase">{t('cs_phase')}</option>
+                  </select>
 
-              <select 
-                value={filterPlatform}
-                onChange={(e) => setFilterPlatform(e.target.value)}
-                className="bg-surface-container-highest border-none rounded-xl px-4 py-2 text-xs font-black text-white hover:bg-white/5 transition-all focus:ring-1 focus:ring-primary uppercase tracking-tighter"
-              >
-                <option value="all">{t('any_platform')}</option>
-                <option value="Messenger">{t('messenger')}</option>
-                <option value="TikTok Shop">{t('tiktok_shop')}</option>
-                <option value="Zalo">{t('zalo')}</option>
-                <option value="Slack">{t('slack')}</option>
-              </select>
-            </div>
+                  <select 
+                    value={filterPlatform}
+                    onChange={(e) => setFilterPlatform(e.target.value)}
+                    className="bg-surface-container-highest border-none rounded-xl px-4 py-2 text-xs font-black text-white hover:bg-white/5 transition-all focus:ring-1 focus:ring-primary uppercase tracking-tighter"
+                  >
+                    <option value="all">{t('any_platform')}</option>
+                    <option value="Messenger">{t('messenger')}</option>
+                    <option value="TikTok Shop">{t('tiktok_shop')}</option>
+                    <option value="Zalo">{t('zalo')}</option>
+                    <option value="Slack">{t('slack')}</option>
+                  </select>
+                </div>
 
-            <div className="flex gap-2">
-              {filterPhase !== 'all' && (
-                <span className="px-3 py-1.5 bg-primary/20 text-primary text-[10px] font-black rounded-full border border-primary/20 flex items-center gap-2 uppercase tracking-widest animate-in fade-in zoom-in">
-                  Phase: {filterPhase.replace('_', ' ')}
-                  <span className="material-symbols-outlined text-xs cursor-pointer" onClick={() => setFilterPhase('all')}>close</span>
-                </span>
-              )}
-              {filterPlatform !== 'all' && (
-                <span className="px-3 py-1.5 bg-secondary/20 text-secondary text-[10px] font-black rounded-full border border-secondary/20 flex items-center gap-2 uppercase tracking-widest animate-in fade-in zoom-in">
-                  Source: {filterPlatform}
-                  <span className="material-symbols-outlined text-xs cursor-pointer" onClick={() => setFilterPlatform('all')}>close</span>
-                </span>
-              )}
-              {(filterPhase !== 'all' || filterPlatform !== 'all' || searchTerm) && (
-                <button 
-                  onClick={() => {setSearchTerm(''); setFilterPhase('all'); setFilterPlatform('all');}}
-                  className="px-3 py-1.5 text-on-surface-variant hover:text-white text-[10px] font-black transition-colors uppercase tracking-widest"
-                >
-                  {t('reset_ecosystem')}
-                </button>
-              )}
-            </div>
+                <div className="flex gap-2 animate-in fade-in duration-500">
+                  {filterPhase !== 'all' && (
+                    <span className="px-3 py-1.5 bg-primary/20 text-primary text-[10px] font-black rounded-full border border-primary/20 flex items-center gap-2 uppercase tracking-widest animate-in fade-in zoom-in">
+                      Phase: {filterPhase.replace('_', ' ')}
+                      <span className="material-symbols-outlined text-xs cursor-pointer" onClick={() => setFilterPhase('all')}>close</span>
+                    </span>
+                  )}
+                  {filterPlatform !== 'all' && (
+                    <span className="px-3 py-1.5 bg-secondary/20 text-secondary text-[10px] font-black rounded-full border border-secondary/20 flex items-center gap-2 uppercase tracking-widest animate-in fade-in zoom-in">
+                      Source: {filterPlatform}
+                      <span className="material-symbols-outlined text-xs cursor-pointer" onClick={() => setFilterPlatform('all')}>close</span>
+                    </span>
+                  )}
+                  {(filterPhase !== 'all' || filterPlatform !== 'all' || searchTerm) && (
+                    <button 
+                      onClick={() => {setSearchTerm(''); setFilterPhase('all'); setFilterPlatform('all');}}
+                      className="px-3 py-1.5 text-on-surface-variant hover:text-white text-[10px] font-black transition-colors uppercase tracking-widest"
+                    >
+                      {t('reset_ecosystem')}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

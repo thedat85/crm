@@ -24,8 +24,14 @@ const StreamingText = ({ text, speed = 25, onComplete }) => {
 const ChatArea = ({ thread, messages, isTyping, onSendMessage, onUpdateThread, onGenerateSuggestion }) => {
   const { t } = useLanguage();
   const [replyText, setReplyText] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
 
   const messagesEndRef = useRef(null);
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -98,7 +104,7 @@ const ChatArea = ({ thread, messages, isTyping, onSendMessage, onUpdateThread, o
               <div className={`absolute top-0.5 w-3 h-3 rounded-full transition-all duration-300 shadow-md ${thread.botActive ? 'right-0.5 bg-secondary' : 'left-0.5 bg-on-surface-variant shadow-none'}`}></div>
             </button>
           </div>
-          <button className="p-2 text-on-surface-variant hover:text-on-surface"><span className="material-symbols-outlined">more_vert</span></button>
+          <button onClick={() => showToast('Opening thread options')} className="p-2 text-on-surface-variant hover:text-on-surface"><span className="material-symbols-outlined">more_vert</span></button>
         </div>
       </div>
 
@@ -108,65 +114,67 @@ const ChatArea = ({ thread, messages, isTyping, onSendMessage, onUpdateThread, o
           <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container/50 px-4 py-1.5 rounded-full border border-outline-variant/10">Today, Oct 24</span>
         </div>
 
-        {messages.map((msg, idx) => (
-          <div 
-            key={msg.id || idx} 
-            className={`flex flex-col gap-2 max-w-[80%] ${msg.sender === 'customer' ? 'self-start' : msg.sender === 'system' ? 'self-center w-full items-center my-2' : 'self-end items-end'}`}
-          >
-            {msg.sender !== 'system' && (
-              <div className="flex items-center gap-2">
-                {msg.sender !== 'customer' && <span className="text-[9px] text-outline">{msg.time}</span>}
-                <span className={`text-[10px] font-bold uppercase flex items-center gap-1 ${
-                  msg.sender === 'customer' ? 'text-on-surface-variant' : 
-                  msg.sender === 'sales_ai' ? 'text-tertiary' : 
-                  msg.sender === 'cs_ai' ? 'text-secondary' : 
-                  'text-primary'
-                }`}>
-                  {msg.sender === 'customer' ? 'Customer' : 
-                   msg.sender === 'sales_ai' ? 'Sales AI 🤖' : 
-                   msg.sender === 'cs_ai' ? 'Support AI 🤖' : 
-                   'Agent'}
-                </span>
-                {msg.sender === 'customer' && <span className="text-[9px] text-outline">{msg.time}</span>}
+        {messages.map((msg, index) => (
+          <div key={msg.id || index} className={`flex ${msg.sender === 'human' ? 'flex-row-reverse' : ''} gap-4 max-w-[85%] ${msg.sender === 'human' ? 'ml-auto' : ''}`}>
+            {msg.sender !== 'human' && (
+              <div className="w-8 h-8 rounded-full border border-[#c2c6d6]/20 bg-surface-container shrink-0 flex items-center justify-center overflow-hidden">
+                {msg.sender === 'bot' ? (
+                  <span className="material-symbols-outlined text-primary text-sm pulse-ai">smart_toy</span>
+                ) : (
+                  <img src={thread.avatar} alt={thread.name} className="w-full h-full object-cover" />
+                )}
               </div>
             )}
-
-            <div className={`p-4 rounded-2xl border shadow-sm transition-all duration-500 ${
-              msg.sender === 'customer' ? 'bg-surface-container-high rounded-tl-none border-outline-variant/10 text-on-surface' : 
-              msg.sender === 'sales_ai' ? 'bg-amber-500/10 rounded-tr-none border-amber-500/20 text-amber-200 font-medium shadow-[0_0_15px_rgba(245,158,11,0.1)]' : 
-              msg.sender === 'cs_ai' ? 'bg-emerald-500/10 rounded-tr-none border-emerald-500/20 text-emerald-200 font-medium shadow-[0_0_15px_rgba(16,185,129,0.1)]' : 
-              msg.sender === 'system' ? 'bg-transparent border-none text-on-surface-variant italic text-[11px]' :
-              'bg-blue-500/10 rounded-tr-none border-blue-500/20 text-blue-200 font-medium shadow-[0_0_15px_rgba(59,130,246,0.1)]'
-            }`}>
-              {msg.sender.includes('ai') && idx === messages.length - 1 ? (
-                <StreamingText text={msg.text} />
-              ) : (
-                <p className="text-sm leading-relaxed">{msg.text}</p>
-              )}
+            <div className={`flex flex-col ${msg.sender === 'human' ? 'items-end' : 'items-start'}`}>
+              <div className="flex items-center gap-2 mb-1 px-1">
+                 <span className="text-[10px] font-black uppercase tracking-widest text-[#c2c6d6]">
+                   {msg.sender === 'bot' ? t('sales_ai') : msg.sender === 'human' ? t('you') : thread.name}
+                 </span>
+                 <span className="text-[9px] text-outline font-black">{msg.time}</span>
+              </div>
+              <div className={`p-4 rounded-3xl backdrop-blur-md shadow-lg border relative group/msg ${
+                msg.sender === 'human' 
+                  ? 'bg-primary text-on-primary border-primary shadow-primary/20 rounded-tr-sm' 
+                  : msg.sender === 'bot'
+                    ? 'bg-surface-container-high/60 text-white border-[#adc6ff]/20 rounded-tl-sm'
+                    : 'bg-surface-variant text-on-surface-variant border-[#c2c6d6]/10 rounded-tl-sm'
+              }`}>
+                {msg.sender === 'bot' && index === messages.length - 1 ? (
+                  <StreamingText text={msg.text} />
+                ) : (
+                  <p className="text-sm leading-relaxed">{msg.text}</p>
+                )}
+                
+                {/* Message Actions Mock */}
+                <div className={`absolute top-2 ${msg.sender === 'human' ? '-left-12' : '-right-12'} opacity-0 group-hover/msg:opacity-100 transition-opacity bg-surface-container-high rounded-full p-1 border border-white/10 shadow-lg flex flex-col gap-1`}>
+                  <button onClick={() => showToast('Message copied or replied')} className="hover:text-primary transition-colors p-1"><span className="material-symbols-outlined text-[14px]">reply</span></button>
+                </div>
+              </div>
             </div>
           </div>
         ))}
+
         {isTyping && (
-          <div className="self-start flex flex-col gap-2 max-w-[80%] animate-in fade-in duration-500">
-            <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-black uppercase flex items-center gap-1 ${thread.phase === 'Sales_Phase' ? 'text-tertiary' : 'text-secondary'}`}>
-                {thread.phase === 'Sales_Phase' ? t('sales_thinking') : t('support_analyzing')}
-              </span>
+          <div className="flex gap-4 max-w-[85%]">
+            <div className="w-8 h-8 rounded-full border border-primary/20 bg-surface-container flex items-center justify-center overflow-hidden pulse-ai shadow-[0_0_15px_rgba(173,198,255,0.3)]">
+              <span className="material-symbols-outlined text-primary text-sm">smart_toy</span>
             </div>
-            <div className="p-4 rounded-2xl border border-outline-variant/10 bg-surface-container-high rounded-tl-none shadow-sm flex items-center gap-2 w-20">
-              <div className="w-1.5 h-1.5 bg-outline rounded-full animate-bounce"></div>
-              <div className="w-1.5 h-1.5 bg-outline rounded-full animate-bounce [animation-delay:0.2s]"></div>
-              <div className="w-1.5 h-1.5 bg-outline rounded-full animate-bounce [animation-delay:0.4s]"></div>
+            <div className="p-4 rounded-3xl bg-surface-container-high/60 border border-[#adc6ff]/20 rounded-tl-sm">
+              <div className="flex space-x-1.5 items-center h-4">
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+              </div>
             </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* System Alert Table: Take Over */}
+      {/* Human Takeover Alert Box */}
       {thread.needsHuman && thread.botActive && (
-        <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-[90%] z-20 animate-in slide-in-from-bottom-4 duration-300">
-          <div className="bg-error-container/80 border border-error/30 p-4 rounded-2xl flex items-center justify-between gap-4 backdrop-blur-md shadow-2xl shadow-error/10">
+        <div className="absolute bottom-28 inset-x-6 z-20">
+          <div className="bg-error-container/20 backdrop-blur-xl border border-error p-4 rounded-2xl shadow-2xl flex items-center justify-between animate-in slide-in-from-bottom-4">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-error/20 flex items-center justify-center border border-error/20">
                 <span className="material-symbols-outlined text-error" style={{ fontVariationSettings: "'FILL' 1" }}>warning</span>
@@ -189,7 +197,7 @@ const ChatArea = ({ thread, messages, isTyping, onSendMessage, onUpdateThread, o
       {/* Message Input */}
       <div className="p-6 bg-surface-container-low/50 border-t border-[#c2c6d6]/15 backdrop-blur-sm shrink-0">
         <div className="flex items-center gap-3 bg-surface-container rounded-3xl p-2 pr-4 shadow-inner ring-1 ring-outline-variant/10">
-          <button className="p-2 text-on-surface-variant hover:text-primary transition-colors"><span className="material-symbols-outlined">add_circle</span></button>
+          <button onClick={() => showToast('Attachment options opened')} className="p-2 text-on-surface-variant hover:text-primary transition-colors"><span className="material-symbols-outlined">add_circle</span></button>
           <textarea 
             className="flex-1 bg-transparent border-none focus:ring-0 text-sm py-2 px-1 resize-none max-h-32 placeholder:text-outline/50" 
             placeholder={t('type_message')} 
@@ -229,6 +237,14 @@ const ChatArea = ({ thread, messages, isTyping, onSendMessage, onUpdateThread, o
            <span className="text-[9px] text-outline italic font-medium">{t('enter_to_send')}</span>
         </div>
       </div>
+
+      {/* Local Toast UI */}
+      {toastMessage && (
+        <div className="absolute bottom-28 left-1/2 -translate-x-1/2 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-6 py-3 rounded-2xl animate-in slide-in-from-bottom-4 fade-in duration-300 z-50 flex items-center gap-3 whitespace-nowrap">
+          <span className="material-symbols-outlined text-primary text-sm animate-pulse">check_circle</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+        </div>
+      )}
     </section>
   );
 };

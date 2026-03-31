@@ -112,6 +112,7 @@ function App() {
               threads={threads} 
               activeThreadId={activeThreadId} 
               onSelectThread={handleSelectThread} 
+              globalSearch={globalSearch}
             />
             <ChatArea 
               thread={activeThread} 

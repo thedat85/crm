@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
   const { t } = useLanguage();
   const [isRebalancing, setIsRebalancing] = React.useState(false);
-
+  const [toastMessage, setToastMessage] = React.useState('');
   
   // Logic: Filter staff based on global search
   const filteredStaff = React.useMemo(() => {
@@ -22,11 +22,32 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
     staffList.reduce((acc, staff) => ({ ...acc, [staff.id]: staff.status }), {})
   );
 
+  // Maintain individual load states to simulate dynamic CRM
+  const [teamLoads, setTeamLoads] = React.useState(
+    staffList.reduce((acc, staff) => ({ ...acc, [staff.id]: staff.id === 'usr_002' ? 12 : 6 }), {})
+  );
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
+
   const handleRebalance = () => {
     setIsRebalancing(true);
+    // Simulate complex AI calculation network delay
     setTimeout(() => {
+      // Redistribute mock loads evenly to online staff
+      const onlineStaff = staffList.filter(s => teamStatus[s.id] === 'online');
+      if (onlineStaff.length > 0) {
+        setTeamLoads(prev => {
+           let newLoads = { ...prev };
+           onlineStaff.forEach(s => newLoads[s.id] = Math.floor(Math.random() * 4) + 6); // Load between 6-9
+           return newLoads;
+        });
+      }
       setIsRebalancing(false);
-    }, 2000);
+      showToast('Ecosystem Rebalanced: Loads redistributed to active nodes.');
+    }, 2500);
   };
 
   const toggleStatus = (id) => {
@@ -37,7 +58,7 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-10 bg-surface-dim scroll-smooth">
+    <div className="flex-1 overflow-y-auto p-10 bg-surface-dim scroll-smooth relative">
       <div className="max-w-[1440px] mx-auto w-full">
         {/* Editorial Header */}
         <section className="mb-16">
@@ -122,7 +143,7 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
                     </span>
                   </div>
                 </div>
-                <div className="h-10 w-10 flex items-center justify-center rounded-xl hover:bg-white/5 cursor-pointer text-outline hover:text-white transition-all">
+                <div onClick={() => showToast(`Opening profile options for ${member.name}`)} className="h-10 w-10 flex items-center justify-center rounded-xl hover:bg-white/5 cursor-pointer text-outline hover:text-white transition-all">
                   <span className="material-symbols-outlined">more_vert</span>
                 </div>
               </div>
@@ -131,10 +152,10 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-outline">
                     <span>{t('cognitive_load')}</span>
-                    <span className="text-white tabular-nums">12 <span className="text-outline-variant font-medium">/ 15</span></span>
+                    <span className="text-white tabular-nums">{teamStatus[member.id] === 'online' ? teamLoads[member.id] : 0} <span className="text-outline-variant font-medium">/ 15</span></span>
                   </div>
                   <div className="w-full h-2 bg-surface-container-high rounded-full overflow-hidden shadow-inner border border-white/5">
-                    <div className={`h-full rounded-full transition-all duration-[2s] ease-out-expo ${isRebalancing ? 'bg-secondary animate-pulse' : 'bg-primary'}`} style={{ width: isRebalancing ? '30%' : '80%' }}></div>
+                    <div className={`h-full rounded-full transition-all duration-[2s] ease-out-expo ${isRebalancing ? 'bg-secondary animate-pulse' : 'bg-primary'}`} style={{ width: teamStatus[member.id] === 'online' ? `${(teamLoads[member.id] / 15) * 100}%` : '0%' }}></div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -154,12 +175,12 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
           ))}
 
           {/* Provision New Agent Slot */}
-          <div className="glass-panel rounded-[2rem] p-8 transition-all hover:bg-primary/5 group flex flex-col items-center justify-center border-2 border-dashed border-white/10 hover:border-primary/50 cursor-pointer shadow-xl hover:shadow-primary/5">
+          <div onClick={() => showToast('Opening provisioning wizard')} className="glass-panel rounded-[2rem] p-8 transition-all hover:bg-primary/5 group flex flex-col items-center justify-center border-2 border-dashed border-white/10 hover:border-primary/50 cursor-pointer shadow-xl hover:shadow-primary/5">
             <div className="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all shadow-lg group-hover:scale-110">
               <span className="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-3xl">person_add</span>
             </div>
-            <span className="text-white font-black tracking-tighter text-lg">{t('provision_new_agent')}</span>
-            <span className="text-[10px] text-outline uppercase tracking-[0.2em] mt-2 font-black">{t('expand_human_capacity')}</span>
+            <h4 className="text-white font-black text-xl mb-2 group-hover:text-primary transition-colors">{t('provision_agent')}</h4>
+            <p className="text-outline text-xs uppercase tracking-widest font-bold group-hover:text-primary/70">{t('neural_capacity')} +15</p>
           </div>
         </div>
 
@@ -174,12 +195,12 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
               </div>
               <div className="flex gap-2 p-1.5 bg-surface-container-highest rounded-2xl border border-white/10">
                 <span className="px-5 py-2.5 bg-primary text-on-primary text-[10px] font-black rounded-xl uppercase tracking-widest shadow-xl">Live Sync</span>
-                <span className="px-5 py-2.5 text-outline hover:text-white transition-all text-[10px] font-black rounded-xl uppercase tracking-widest cursor-pointer">Historical</span>
+                <span onClick={() => showToast('Historical data unavailable')} className="px-5 py-2.5 text-outline hover:text-white transition-all text-[10px] font-black rounded-xl uppercase tracking-widest cursor-pointer">Historical</span>
               </div>
             </div>
             <div className="mt-14 flex items-end gap-6 h-48 relative z-10">
               {[60, 85, 45, 70, 95, 65, 80].map((h, i) => (
-                <div key={i} className="flex-1 relative group/bar cursor-help" style={{ height: `${h}%` }}>
+                <div onClick={() => showToast(`Resonance level: ${h}%`)} key={i} className="flex-1 relative group/bar cursor-help" style={{ height: `${h}%` }}>
                   <div className={`absolute inset-0 rounded-t-xl opacity-10 blur-2xl transition-all duration-1000 ${i % 2 === 0 ? 'bg-primary group-hover/bar:opacity-40' : 'bg-secondary group-hover/bar:opacity-40'}`}></div>
                   <div className={`h-full w-full rounded-t-xl transition-all duration-700 relative overflow-hidden ${i % 2 === 0 ? 'bg-primary/20 group-hover/bar:bg-primary/40' : 'bg-secondary/20 group-hover/bar:bg-secondary/40'}`}>
                     <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/10 to-transparent"></div>
@@ -200,7 +221,7 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
               <h4 className="text-2xl font-black text-white tracking-tighter mb-4 leading-tight">{t('neural_load_warning')}</h4>
               <p className="text-on-surface-variant font-medium text-sm leading-relaxed mb-8 italic">"Cluster 7 is experiencing 94% concurrent interaction load. Suggesting immediate activation of 3 reserve human nodes."</p>
             </div>
-            <button className="w-full py-4 bg-error text-white font-black text-xs rounded-2xl hover:brightness-110 shadow-xl shadow-error/20 transition-all active:scale-95 uppercase tracking-[0.2em] relative z-10">
+            <button onClick={() => showToast('Reserve nodes deployed to Cluster 7')} className="w-full py-4 bg-error text-white font-black text-xs rounded-2xl hover:brightness-110 shadow-xl shadow-error/20 transition-all active:scale-95 uppercase tracking-[0.2em] relative z-10">
               {t('authorize_reserve_nodes')}
             </button>
           </div>
@@ -222,6 +243,14 @@ const TeamView = ({ onSelectThread, onViewChange, globalSearch }) => {
           <span className="absolute right-full mr-6 bg-surface-container-high text-white text-[10px] py-3 px-5 rounded-2xl opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0 whitespace-nowrap pointer-events-none border border-white/10 shadow-2xl uppercase tracking-[0.2em] font-black">Instant Neural Sync</span>
         </button>
       </div>
+      
+      {/* Local Toast UI */}
+      {toastMessage && (
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-6 py-3 rounded-2xl animate-in slide-in-from-bottom-4 fade-in duration-300 z-50 flex items-center gap-3 whitespace-nowrap hidden lg:flex">
+          <span className="material-symbols-outlined text-primary text-sm animate-pulse">check_circle</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+        </div>
+      )}
     </div>
   );
 };

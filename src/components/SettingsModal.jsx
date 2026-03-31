@@ -5,7 +5,13 @@ import { useLanguage } from '../context/LanguageContext';
 const SettingsModal = ({ settings, onClose, onSave }) => {
   const { t } = useLanguage();
   const [localSettings, setLocalSettings] = useState({ ...settings });
+  const [toastMessage, setToastMessage] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
 
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
 
   const handleChange = (key, value) => {
     setLocalSettings(prev => ({ ...prev, [key]: value }));
@@ -15,6 +21,15 @@ const SettingsModal = ({ settings, onClose, onSave }) => {
     onSave(localSettings);
     onClose();
   };
+
+  const handleExport = () => {
+    setIsExporting(true);
+    setTimeout(() => {
+      setIsExporting(false);
+      showToast('Audience Cohort exported (.CSV)');
+    }, 1500);
+  };
+
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
@@ -181,8 +196,13 @@ const SettingsModal = ({ settings, onClose, onSave }) => {
                     <option>All High-Intent Tags</option>
                   </select>
                </div>
-                <button className="px-8 py-3 primary-gradient text-on-primary-container rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-primary/20 active:scale-95 transition-all">
-                  {t('generate_export_file')}
+                <button 
+                  onClick={handleExport}
+                  disabled={isExporting}
+                  className="flex items-center gap-2 px-8 py-3 bg-secondary text-on-secondary rounded-2xl font-bold uppercase tracking-widest text-xs shadow-lg shadow-secondary/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
+                >
+                  <span className={`material-symbols-outlined text-sm ${isExporting ? 'animate-bounce' : ''}`}>download</span>
+                  {isExporting ? 'Extracting...' : t('generate_export_file')}
                 </button>
             </div>
           </section>
@@ -194,6 +214,14 @@ const SettingsModal = ({ settings, onClose, onSave }) => {
            <button onClick={onClose} className="px-6 py-2.5 rounded-xl text-on-surface-variant font-bold hover:bg-[#adc6ff]/5 transition-all">{t('cancel')}</button>
            <button onClick={handleSave} className="px-8 py-2.5 rounded-xl bg-primary text-on-primary font-bold shadow-lg shadow-primary/20 hover:brightness-110 active:scale-95 transition-all">{t('save_changes')}</button>
         </div>
+
+        {/* Local Toast UI */}
+        {toastMessage && (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-6 py-3 rounded-2xl animate-in fade-in duration-300 z-[200] flex items-center gap-3 whitespace-nowrap">
+            <span className="material-symbols-outlined text-primary text-sm animate-pulse">check_circle</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+          </div>
+        )}
       </div>
     </div>
   );

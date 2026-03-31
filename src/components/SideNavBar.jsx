@@ -4,6 +4,12 @@ import { useLanguage } from '../context/LanguageContext';
 
 const SideNavBar = ({ onOpenSettings, currentView, onViewChange }) => {
   const { t } = useLanguage();
+  const [toastMessage, setToastMessage] = React.useState('');
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
   
   const navItems = [
     { id: 'omnichannel', label: t('inbox'), icon: 'forum' },
@@ -13,7 +19,6 @@ const SideNavBar = ({ onOpenSettings, currentView, onViewChange }) => {
     { id: 'analytics', label: t('analytics'), icon: 'insert_chart' },
     { id: 'team', label: t('team_mgmt'), icon: 'group' },
   ];
-
 
   return (
     <aside className="hidden lg:flex flex-col h-full w-64 border-r border-[#c2c6d6]/15 bg-[#0b1326] py-6 gap-4 shrink-0 relative z-20">
@@ -46,7 +51,7 @@ const SideNavBar = ({ onOpenSettings, currentView, onViewChange }) => {
           </button>
         ))}
       </nav>
-      <div className="mt-auto px-3 flex flex-col gap-1">
+      <div className="mt-auto px-3 flex flex-col gap-1 relative">
         <button 
           onClick={onOpenSettings}
           className="flex items-center gap-4 px-4 py-3 rounded-xl text-[#c2c6d6] hover:bg-[#adc6ff]/10 hover:text-primary transition-all group"
@@ -54,10 +59,18 @@ const SideNavBar = ({ onOpenSettings, currentView, onViewChange }) => {
           <span className="material-symbols-outlined group-hover:rotate-90 transition-transform duration-500">settings</span>
           <span className="text-xs uppercase tracking-wide">{t('automation')}</span>
         </button>
-        <button className="flex items-center gap-4 px-4 py-3 rounded-xl text-[#c2c6d6] hover:bg-[#adc6ff]/5 transition-all">
+        <button onClick={() => showToast('Connecting to Neural Docs')} className="flex items-center gap-4 px-4 py-3 rounded-xl text-[#c2c6d6] hover:bg-[#adc6ff]/5 transition-all">
           <span className="material-symbols-outlined">help_outline</span>
           <span className="text-xs uppercase tracking-wide">{t('support')}</span>
         </button>
+
+        {/* Local Toast UI */}
+        {toastMessage && (
+          <div className="absolute -top-12 left-4 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-4 py-2 rounded-xl animate-in slide-in-from-bottom-2 fade-in duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
+            <span className="material-symbols-outlined text-primary text-[10px] animate-pulse">check_circle</span>
+            <span className="text-[8px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+          </div>
+        )}
       </div>
     </aside>
   );

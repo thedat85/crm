@@ -3,7 +3,7 @@ import useDebounce from '../hooks/useDebounce';
 import { useLanguage } from '../context/LanguageContext';
 
 
-const ChatList = ({ threads, activeThreadId, onSelectThread }) => {
+const ChatList = ({ threads, activeThreadId, onSelectThread, globalSearch }) => {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -11,30 +11,49 @@ const ChatList = ({ threads, activeThreadId, onSelectThread }) => {
   const [statusFilter, setStatusFilter] = useState('All');
   
   const debouncedSearch = useDebounce(searchTerm, 300);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
 
   const filteredThreads = useMemo(() => {
     return threads.filter(thread => {
-      const matchesSearch = thread.name.toLowerCase().includes(debouncedSearch.toLowerCase()) || 
-                           thread.phone.includes(debouncedSearch);
+      const gsearch = (globalSearch || '').toLowerCase();
+      const localSearch = debouncedSearch.toLowerCase();
+      
+      const matchesSearch = thread.name.toLowerCase().includes(localSearch) || thread.phone.includes(localSearch);
+      const matchesGlobal = thread.name.toLowerCase().includes(gsearch) || thread.phone.includes(gsearch);
+      
       const matchesChannel = channelFilter === 'All' || thread.channel === channelFilter;
       const matchesStatus = statusFilter === 'All' || thread.status === statusFilter;
       
-      return matchesSearch && matchesChannel && matchesStatus;
+      return matchesSearch && matchesGlobal && matchesChannel && matchesStatus;
     });
-  }, [threads, debouncedSearch, channelFilter, statusFilter]);
+  }, [threads, debouncedSearch, channelFilter, statusFilter, globalSearch]);
 
   return (
-    <section className="w-80 border-r border-[#c2c6d6]/15 flex flex-col bg-surface-container-low/30 overflow-hidden">
+    <section className="w-80 border-r border-[#c2c6d6]/15 flex flex-col bg-surface-container-low/30 overflow-hidden relative">
       <div className="p-4 border-b border-outline-variant/10 shrink-0">
-        <div className="relative mb-4">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-          <input 
-            className="w-full bg-surface-container border-none rounded-lg pl-9 pr-4 py-2 text-sm focus:ring-1 focus:ring-primary" 
-            placeholder={t('search_threads')} 
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div className="flex items-center gap-2 mb-4">
+          <div className="relative flex-1">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+            <input 
+              className="w-full bg-surface-container border-none rounded-lg pl-9 pr-4 py-2 text-sm focus:ring-1 focus:ring-primary" 
+              placeholder={t('search_threads')} 
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <button 
+            onClick={() => showToast('Starting new context')}
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-primary/10 text-primary hover:bg-primary hover:text-on-primary transition-all rounded-lg border border-primary/20"
+            title={t('new_context') || 'Start a new context'}
+          >
+            <span className="material-symbols-outlined text-lg">edit_square</span>
+          </button>
         </div>
         <div className="flex flex-col gap-3">
            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -123,6 +142,14 @@ const ChatList = ({ threads, activeThreadId, onSelectThread }) => {
           </div>
         ))}
       </div>
+
+      {/* Local Toast UI */}
+      {toastMessage && (
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 bg-[#0b1326] border border-primary/30 shadow-[0_0_32px_rgba(173,198,255,0.2)] px-4 py-2 rounded-xl animate-in fade-in duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
+          <span className="material-symbols-outlined text-primary text-[10px] animate-pulse">check_circle</span>
+          <span className="text-[8px] font-black uppercase tracking-widest text-primary">{toastMessage}</span>
+        </div>
+      )}
     </section>
   );
 };
